@@ -8,7 +8,7 @@ Seidenbit entwickelt Software: schlanke Web-Anwendungen und Werkzeuge für den I
 Hier stehen alle öffentlichen Projekte. Neue erscheinen automatisch.
  
 <!-- projekte:start -->
-<!-- Stand: 2026-11 -->
+<!-- Stand: 2026-12 -->
 | Projekt | Worum es geht |
 |---|---|
 | **[Exitcheck](https://github.com/seidenbit/exitcheck)** | Wertet RVTools-Exporte für den Umstieg von VMware auf Proxmox VE oder Hyper-V aus: Kosten über einen frei wählbaren Zeitraum, Stolpersteine je VM und eine Aufwandsschätzung. Rechnet vollständig im Browser und sendet nichts. [Ausprobieren](https://seidenbit.github.io/exitcheck/) |
