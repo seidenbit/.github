@@ -16,6 +16,8 @@ Hier stehen alle öffentlichen Projekte. Neue erscheinen automatisch.
  
 ### Kontakt
  
-Website: **[seidenbit.de](https://seidenbit.de)**
+Website: **[seidenbit.de](https://seidenbit.de)**  
 
-Fragen, Fehler und Ideen bitte als Issue im jeweiligen Repository. Eine E-Mail-Adresse folgt in Kürze.
+E-Mail: **[info@seidenbit.de](mailto:info@seidenbit.de)**
+
+Fragen, Fehler und Ideen zu einem Projekt gern als Issue im jeweiligen Repository.
