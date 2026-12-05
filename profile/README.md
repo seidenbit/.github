@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="seidenbit-banner.svg" alt="Seidenbit – Software, IT und 3D-Druck, sauber verwoben" width="100%">
+  <a href="https://seidenbit.de"><img src="seidenbit-banner.svg" alt="Seidenbit – Software, IT und 3D-Druck, sauber verwoben" width="100%"></a>
 </p>
 Seidenbit entwickelt Software: schlanke Web-Anwendungen und Werkzeuge für den IT-Betrieb und für kleine Unternehmen. Lieber wenige Produkte gründlich als viele halb – jedes soll eine klar umrissene Aufgabe zuverlässig lösen.
  
@@ -16,4 +16,6 @@ Hier stehen alle öffentlichen Projekte. Neue erscheinen automatisch.
  
 ### Kontakt
  
-Fragen, Fehler und Ideen bitte als Issue im jeweiligen Repository. Website und E-Mail-Adresse folgen in Kürze.
+Website: **[seidenbit.de](https://seidenbit.de)**
+
+Fragen, Fehler und Ideen bitte als Issue im jeweiligen Repository. Eine E-Mail-Adresse folgt in Kürze.
