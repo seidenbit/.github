@@ -1,0 +1,106 @@
+name: Seidenbit-Prüfung
+
+# Gemeinsame Pflichtprüfung für alle Produkt-Repos (Development & Compliance Standard, Schritt 5).
+# Aufruf aus einem Repo: siehe vorlagen/seidenbit-pruefung.yml
+on:
+  workflow_call:
+    inputs:
+      pflichtdateien:
+        description: Dateien, die im Repo vorhanden sein müssen (durch Leerzeichen getrennt)
+        type: string
+        default: "README.md LICENSE THIRD_PARTY_NOTICES.md SECURITY.md CHANGELOG.md COMPLIANCE.md"
+      audit-stufe:
+        description: Ab dieser Schwere bricht die Schwachstellenprüfung ab (low, moderate, high, critical)
+        type: string
+        default: high
+
+permissions:
+  contents: read
+
+jobs:
+  geheimnisse:
+    name: Geheimnisse (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Freie Gitleaks-CLI mit fester Version und Prüfsumme, ohne Lizenz.
+      - name: Gesamten Verlauf prüfen
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archiv="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archiv" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archiv}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archiv" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archiv" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --exit-code 1 .
+
+  pflichtdateien:
+    name: Pflichtdateien
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: seidenbit/.github
+          path: .seidenbit
+          persist-credentials: false
+      - name: Vorhandensein prüfen
+        env:
+          PFLICHTDATEIEN: ${{ inputs.pflichtdateien }}
+        run: python3 .seidenbit/tools/pflichtdateien.py $PFLICHTDATEIEN
+
+  lizenzen:
+    name: Lizenzen der Abhängigkeiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: seidenbit/.github
+          path: .seidenbit
+          persist-credentials: false
+      - name: Lockfiles gegen die Erlaubt-Liste prüfen
+        run: python3 .seidenbit/tools/lizenzpruefung.py .
+
+  schwachstellen:
+    name: Schwachstellen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: npm (package-lock.json)
+        if: hashFiles('package-lock.json') != ''
+        env:
+          STUFE: ${{ inputs.audit-stufe }}
+        run: npm audit --package-lock-only --omit=dev --audit-level="$STUFE"
+      - name: pnpm (pnpm-lock.yaml)
+        if: hashFiles('pnpm-lock.yaml') != ''
+        env:
+          STUFE: ${{ inputs.audit-stufe }}
+        run: npx --yes pnpm@9 audit --prod --audit-level "$STUFE"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: hashFiles('go.mod') != ''
+        with:
+          go-version-file: go.mod
+      - name: Go (govulncheck)
+        if: hashFiles('go.mod') != ''
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: Hinweis für andere Sprachen
+        if: hashFiles('package-lock.json', 'pnpm-lock.yaml', 'go.mod') == ''
+        run: echo "::notice::Kein npm/pnpm/Go-Lockfile gefunden. Für Flutter und Python gelten die Dependabot-Warnungen des Repos."
