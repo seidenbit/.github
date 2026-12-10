@@ -13,6 +13,10 @@ on:
         description: Ab dieser Schwere bricht die Schwachstellenprüfung ab (low, moderate, high, critical)
         type: string
         default: high
+      go-version:
+        description: Go-Version für govulncheck, wie im Build des Repos (z. B. "1.27"). Leer = Version aus go.mod
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -95,7 +99,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         if: hashFiles('go.mod') != ''
         with:
-          go-version-file: go.mod
+          go-version: ${{ inputs.go-version }}
+          go-version-file: ${{ inputs.go-version == '' && 'go.mod' || '' }}
       - name: Go (govulncheck)
         if: hashFiles('go.mod') != ''
         run: |
