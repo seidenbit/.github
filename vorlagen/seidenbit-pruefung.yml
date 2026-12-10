@@ -1,0 +1,20 @@
+# Vorlage: nach .github/workflows/seidenbit-pruefung.yml im Produkt-Repo kopieren.
+name: Seidenbit-Prüfung
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  pruefung:
+    uses: seidenbit/.github/.github/workflows/pruefung.yml@main
+    # Bei Bedarf anpassen:
+    # with:
+    #   pflichtdateien: "README.md LICENSE SECURITY.md CHANGELOG.md COMPLIANCE.md"
+    #   audit-stufe: high
