@@ -104,7 +104,7 @@ jobs:
       - name: Go (govulncheck)
         if: hashFiles('go.mod') != ''
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
           "$(go env GOPATH)/bin/govulncheck" ./...
       - name: Hinweis für andere Sprachen
         if: hashFiles('package-lock.json', 'pnpm-lock.yaml', 'go.mod') == ''
